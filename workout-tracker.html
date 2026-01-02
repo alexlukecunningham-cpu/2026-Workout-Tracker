@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Workout Tracker">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>Workout Tracker - Q1 2026</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #151515;
+            --accent: #00ff88;
+            --accent-dim: #00cc6a;
+            --text: #ffffff;
+            --text-dim: #888888;
+            --border: #222222;
+            --warning: #ff3366;
+        }
+        
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--accent);
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 36px;
+            letter-spacing: 3px;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+        
+        .week-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .week-selector button {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 20px;
+            font-family: 'IBM Plex Mono', monospace;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+            min-height: 48px;
+        }
+        
+        .week-selector button:hover {
+            border-color: var(--accent);
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .week-selector span {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--accent);
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        /* Navigation */
+        nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        nav button {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text-dim);
+            padding: 16px 20px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 16px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-height: 56px;
+        }
+        
+        nav button.active {
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-color: var(--accent);
+        }
+        
+        nav button:hover:not(.active) {
+            border-color: var(--accent);
+        }
+        
+        /* Dashboard */
+        .dashboard {
+            display: none;
+        }
+        
+        .dashboard.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 42px;
+            color: var(--accent);
+            line-height: 1;
+        }
+        
+        .stat-subtext {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 8px;
+        }
+        
+        /* Charts */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 30px;
+        }
+        
+        .chart-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        
+        .chart-placeholder {
+            height: 200px;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px dashed var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            font-size: 14px;
+        }
+        
+        /* Logger */
+        .logger {
+            display: none;
+        }
+        
+        .logger.active {
+            display: block;
+        }
+        
+        .workout-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 20px 15px;
+            margin-bottom: 20px;
+        }
+        
+        .workout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--accent);
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .workout-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+        
+        .workout-params {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-align: left;
+            line-height: 1.6;
+        }
+        
+        .exercise-group {
+            margin-bottom: 20px;
+        }
+        
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .exercise-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .exercise-code {
+            font-size: 11px;
+            color: var(--text-dim);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 2px;
+        }
+        
+        .sets-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .set-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 140px;
+            flex-shrink: 0;
+        }
+        
+        .set-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .set-inputs {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .set-inputs > div {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .set-inputs label {
+            font-size: 9px;
+            color: var(--text-dim);
+            display: block;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .set-inputs input {
+            width: 100%;
+            height: 52px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 0;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 20px;
+            text-align: center;
+            font-weight: 600;
+            border-radius: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .set-inputs input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(0, 255, 136, 0.05);
+            border-width: 2px;
+        }
+        
+        .set-inputs input::placeholder {
+            color: var(--text-dim);
+            opacity: 0.5;
+        }
+        
+        /* Remove spinner on mobile */
+        .set-inputs input[type="number"]::-webkit-inner-spin-button,
+        .set-inputs input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .set-inputs input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        
+        /* Export/Import */
+        .export-section {
+            display: none;
+        }
+        
+        .export-section.active {
+            display: block;
+        }
+        
+        .export-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .export-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 15px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: var(--accent);
+            border: none;
+            color: var(--bg-dark);
+            padding: 18px 30px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-height: 56px;
+            border-radius: 4px;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn:hover {
+            background: var(--accent-dim);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+        
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stat-card, .chart-card, .workout-section, .export-card {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 28px;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .sets-container {
+                justify-content: flex-start;
+            }
+            
+            .set-input {
+                width: 140px;
+            }
+            
+            nav {
+                gap: 8px;
+            }
+            
+            nav button {
+                font-size: 14px;
+                padding: 14px 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 10px;
+            }
+            
+            header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .week-selector {
+                justify-content: space-between;
+            }
+            
+            h1 {
+                text-align: center;
+            }
+        }
+        
+        /* Prevent zoom on input focus for iOS */
+        @media screen and (-webkit-min-device-pixel-ratio: 0) {
+            select,
+            textarea,
+            input {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Workout Tracker</h1>
+            <div class="week-selector">
+                <button onclick="changeWeek(-1)">◀ PREV</button>
+                <span id="currentWeek">WEEK 01</span>
+                <button onclick="changeWeek(1)">NEXT ▶</button>
+            </div>
+        </header>
+        
+        <nav>
+            <button class="active" onclick="switchView('dashboard')">DASHBOARD</button>
+            <button onclick="switchView('logger')">LOG WORKOUT</button>
+            <button onclick="switchView('export')">EXPORT/IMPORT</button>
+        </nav>
+        
+        <!-- Dashboard -->
+        <div class="dashboard active" id="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Volume</div>
+                    <div class="stat-value" id="totalVolume">0</div>
+                    <div class="stat-subtext">lbs lifted this week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Workouts Completed</div>
+                    <div class="stat-value" id="workoutsCompleted">0</div>
+                    <div class="stat-subtext">of 3 sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total LISS</div>
+                    <div class="stat-value" id="totalLISS">0</div>
+                    <div class="stat-subtext">minutes cardio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Heaviest Lift</div>
+                    <div class="stat-value" id="heaviestLift">--</div>
+                    <div class="stat-subtext" id="heaviestExercise">--</div>
+                </div>
+            </div>
+            
+            <div class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-title">Volume Trend</div>
+                    <canvas id="volumeChart" width="400" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Strength Progression</div>
+                    <canvas id="strengthChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Logger -->
+        <div class="logger" id="logger">
+            <!-- Chest + Lats -->
+            <div class="workout-section">
+                <div class="workout-header">
+                    <div class="workout-title">CHEST + LATS</div>
+                    <div class="workout-params">
+                        RPE: 6.5-7.5 | RIR: 2.5-3.5 | TEMPO: Controlled (2-3s eccentric) | LISS: 15 min incline
+                    </div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Incline Smith Bench Press</span>
+                        <span class="exercise-code">A1</span>
+                    </div>
+                    <div class="sets-container" id="exercise-a1"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Seated DB Press</span>
+                        <span class="exercise-code">A2</span>
+                    </div>
+                    <div class="sets-container" id="exercise-a2"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Cable Chest Flye</span>
+                        <span class="exercise-code">B1</span>
+                    </div>
+                    <div class="sets-container" id="exercise-b1"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Cable Lateral Raise</span>
+                        <span class="exercise-code">B2</span>
+                    </div>
+                    <div class="sets-container" id="exercise-b2"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Goblet Squat</span>
+                        <span class="exercise-code">C</span>
+                    </div>
+                    <div class="sets-container" id="exercise-c"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">OH Rope Triceps Extension</span>
+                        <span class="exercise-code">D</span>
+                    </div>
+                    <div class="sets-container" id="exercise-d"></div>
+                </div>
+            </div>
+            
+            <!-- Back + Rear Delts -->
+            <div class="workout-section">
+                <div class="workout-header">
+                    <div class="workout-title">BACK + REAR DELTS</div>
+                    <div class="workout-params">
+                        RPE: 6.5-7.5 | RIR: 2.5-3.5 | TEMPO: Controlled | LISS: 15 min incline
+                    </div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Lateral Pulldowns</span>
+                        <span class="exercise-code">A1</span>
+                    </div>
+                    <div class="sets-container" id="exercise-back-a1"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Seated Cable Row</span>
+                        <span class="exercise-code">A2</span>
+                    </div>
+                    <div class="sets-container" id="exercise-back-a2"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Straight Arm Pulldowns</span>
+                        <span class="exercise-code">B1</span>
+                    </div>
+                    <div class="sets-container" id="exercise-back-b1"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Rear Delt Cable Flyes</span>
+                        <span class="exercise-code">B2</span>
+                    </div>
+                    <div class="sets-container" id="exercise-back-b2"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Bulgarian Split Squat</span>
+                        <span class="exercise-code">C</span>
+                    </div>
+                    <div class="sets-container" id="exercise-back-c"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Cable Curls</span>
+                        <span class="exercise-code">D</span>
+                    </div>
+                    <div class="sets-container" id="exercise-back-d"></div>
+                </div>
+            </div>
+            
+            <!-- Delts + Upper Chest -->
+            <div class="workout-section">
+                <div class="workout-header">
+                    <div class="workout-title">DELTS + UPPER CHEST</div>
+                    <div class="workout-params">
+                        RPE: 6.5-7.5 | RIR: 2.5-3.5 | TEMPO: Controlled | LISS: 15 min incline
+                    </div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Incline Smith Bench Press</span>
+                        <span class="exercise-code">A1</span>
+                    </div>
+                    <div class="sets-container" id="exercise-delts-a1"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Wide-Grip Upright Row</span>
+                        <span class="exercise-code">A2</span>
+                    </div>
+                    <div class="sets-container" id="exercise-delts-a2"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Rear Delt Cable Flyes</span>
+                        <span class="exercise-code">B1</span>
+                    </div>
+                    <div class="sets-container" id="exercise-delts-b1"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Single Arm Cable Lateral Raise</span>
+                        <span class="exercise-code">B2</span>
+                    </div>
+                    <div class="sets-container" id="exercise-delts-b2"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">DB Hammer Curl</span>
+                        <span class="exercise-code">C</span>
+                    </div>
+                    <div class="sets-container" id="exercise-delts-c"></div>
+                </div>
+                
+                <div class="exercise-group">
+                    <div class="exercise-header">
+                        <span class="exercise-name">Cable Pushdowns</span>
+                        <span class="exercise-code">D</span>
+                    </div>
+                    <div class="sets-container" id="exercise-delts-d"></div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn" onclick="saveWorkout()">SAVE WORKOUT</button>
+                <button class="btn btn-secondary" onclick="clearWorkout()">CLEAR ALL</button>
+            </div>
+        </div>
+        
+        <!-- Export/Import -->
+        <div class="export-section" id="export">
+            <div class="export-card">
+                <div class="export-title">EXPORT TO NUMBERS</div>
+                <p class="info-text">
+                    Copy this TSV data and paste directly into Apple Numbers. Each workout is formatted to match your template structure.
+                </p>
+                <textarea id="exportData" readonly></textarea>
+                <div class="button-group">
+                    <button class="btn" onclick="copyToClipboard()">COPY TO CLIPBOARD</button>
+                    <button class="btn btn-secondary" onclick="generateExport()">REFRESH EXPORT</button>
+                </div>
+            </div>
+            
+            <div class="export-card">
+                <div class="export-title">IMPORT FROM NUMBERS</div>
+                <p class="info-text">
+                    Copy data from Numbers (select cells, Cmd+C) and paste here. Format: Exercise tabs, then sets with Rep/Lbs columns.
+                </p>
+                <textarea id="importData" placeholder="Paste TSV data from Numbers here..."></textarea>
+                <div class="button-group">
+                    <button class="btn" onclick="importData()">IMPORT DATA</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importData').value = ''">CLEAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Data structure
+        let currentWeek = 1;
+        let workoutData = {
+            1: {
+                chest: {},
+                back: {},
+                delts: {}
+            }
+        };
+        
+        // Exercise configurations
+        const exercises = {
+            chest: {
+                'a1': { name: 'Incline Smith Bench Press', sets: 5, defaultReps: 8, defaultWeight: 157 },
+                'a2': { name: 'Seated DB Press', sets: 5, defaultReps: 8, defaultWeight: 50 },
+                'b1': { name: 'Cable Chest Flye', sets: 3, defaultReps: 12, defaultWeight: 45 },
+                'b2': { name: 'Cable Lateral Raise', sets: 3, defaultReps: 15, defaultWeight: 20 },
+                'c': { name: 'Goblet Squat', sets: 2, defaultReps: 10, defaultWeight: 50 },
+                'd': { name: 'OH Rope Triceps Extension', sets: 2, defaultReps: 12, defaultWeight: 110 }
+            },
+            back: {
+                'a1': { name: 'Lateral Pulldowns', sets: 5, defaultReps: 8, defaultWeight: 145 },
+                'a2': { name: 'Seated Cable Row', sets: 5, defaultReps: 8, defaultWeight: 100 },
+                'b1': { name: 'Straight Arm Pulldowns', sets: 3, defaultReps: 12, defaultWeight: 100 },
+                'b2': { name: 'Rear Delt Cable Flyes', sets: 3, defaultReps: 15, defaultWeight: 20 },
+                'c': { name: 'Bulgarian Split Squat', sets: 2, defaultReps: 10, defaultWeight: 50 },
+                'd': { name: 'Cable Curls', sets: 2, defaultReps: 12, defaultWeight: 100 }
+            },
+            delts: {
+                'a1': { name: 'Incline Smith Bench Press', sets: 5, defaultReps: 8, defaultWeight: 157 },
+                'a2': { name: 'Wide-Grip Upright Row', sets: 5, defaultReps: 10, defaultWeight: 100 },
+                'b1': { name: 'Rear Delt Cable Flyes', sets: 3, defaultReps: 15, defaultWeight: 20 },
+                'b2': { name: 'Single Arm Cable Lateral Raise', sets: 3, defaultReps: 15, defaultWeight: 25 },
+                'c': { name: 'DB Hammer Curl', sets: 2, defaultReps: 12, defaultWeight: 30 },
+                'd': { name: 'Cable Pushdowns', sets: 2, defaultReps: 12, defaultWeight: 100 }
+            }
+        };
+        
+        // Initialize
+        function init() {
+            initializeExercises();
+            loadWorkoutData();
+            updateDashboard();
+            generateExport();
+        }
+        
+        function initializeExercises() {
+            // Chest exercises
+            Object.keys(exercises.chest).forEach(key => {
+                const ex = exercises.chest[key];
+                const container = document.getElementById(`exercise-${key}`);
+                renderSets(container, key, 'chest', ex.sets, ex.defaultReps, ex.defaultWeight);
+            });
+            
+            // Back exercises
+            Object.keys(exercises.back).forEach(key => {
+                const ex = exercises.back[key];
+                const container = document.getElementById(`exercise-back-${key}`);
+                renderSets(container, key, 'back', ex.sets, ex.defaultReps, ex.defaultWeight);
+            });
+            
+            // Delts exercises
+            Object.keys(exercises.delts).forEach(key => {
+                const ex = exercises.delts[key];
+                const container = document.getElementById(`exercise-delts-${key}`);
+                renderSets(container, key, 'delts', ex.sets, ex.defaultReps, ex.defaultWeight);
+            });
+        }
+        
+        function renderSets(container, exerciseId, workout, numSets, defaultReps, defaultWeight) {
+            container.innerHTML = '';
+            for (let i = 1; i <= numSets; i++) {
+                const setDiv = document.createElement('div');
+                setDiv.className = 'set-input';
+                setDiv.innerHTML = `
+                    <div class="set-label">Set ${i}</div>
+                    <div class="set-inputs">
+                        <div>
+                            <label>Reps</label>
+                            <input type="number" 
+                                   id="${workout}-${exerciseId}-set${i}-reps" 
+                                   placeholder="${defaultReps}"
+                                   onchange="updateWorkoutData('${workout}', '${exerciseId}', ${i})">
+                        </div>
+                        <div>
+                            <label>Lbs</label>
+                            <input type="number" 
+                                   id="${workout}-${exerciseId}-set${i}-lbs" 
+                                   placeholder="${defaultWeight}"
+                                   onchange="updateWorkoutData('${workout}', '${exerciseId}', ${i})">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(setDiv);
+            }
+        }
+        
+        function updateWorkoutData(workout, exercise, setNum) {
+            const reps = parseInt(document.getElementById(`${workout}-${exercise}-set${setNum}-reps`).value) || 0;
+            const lbs = parseInt(document.getElementById(`${workout}-${exercise}-set${setNum}-lbs`).value) || 0;
+            
+            if (!workoutData[currentWeek][workout][exercise]) {
+                workoutData[currentWeek][workout][exercise] = {};
+            }
+            
+            workoutData[currentWeek][workout][exercise][setNum] = { reps, lbs };
+            saveWorkoutData();
+            updateDashboard();
+        }
+        
+        function saveWorkoutData() {
+            localStorage.setItem('workoutData', JSON.stringify(workoutData));
+        }
+        
+        function loadWorkoutData() {
+            const saved = localStorage.getItem('workoutData');
+            if (saved) {
+                workoutData = JSON.parse(saved);
+                populateInputs();
+            }
+        }
+        
+        function populateInputs() {
+            const weekData = workoutData[currentWeek];
+            if (!weekData) return;
+            
+            // Populate all workouts
+            ['chest', 'back', 'delts'].forEach(workout => {
+                const workoutPrefix = workout === 'chest' ? '' : `${workout}-`;
+                Object.keys(exercises[workout]).forEach(exerciseId => {
+                    const exerciseData = weekData[workout][exerciseId];
+                    if (exerciseData) {
+                        Object.keys(exerciseData).forEach(setNum => {
+                            const set = exerciseData[setNum];
+                            const repsInput = document.getElementById(`${workout}-${exerciseId}-set${setNum}-reps`);
+                            const lbsInput = document.getElementById(`${workout}-${exerciseId}-set${setNum}-lbs`);
+                            if (repsInput) repsInput.value = set.reps;
+                            if (lbsInput) lbsInput.value = set.lbs;
+                        });
+                    }
+                });
+            });
+        }
+        
+        function updateDashboard() {
+            const weekData = workoutData[currentWeek];
+            if (!weekData) return;
+            
+            let totalVolume = 0;
+            let workoutsCompleted = 0;
+            let heaviest = { weight: 0, exercise: '' };
+            
+            ['chest', 'back', 'delts'].forEach(workout => {
+                let workoutHasSets = false;
+                Object.keys(weekData[workout]).forEach(exerciseId => {
+                    const exerciseData = weekData[workout][exerciseId];
+                    Object.keys(exerciseData).forEach(setNum => {
+                        const set = exerciseData[setNum];
+                        if (set.reps > 0 && set.lbs > 0) {
+                            workoutHasSets = true;
+                            totalVolume += set.reps * set.lbs;
+                            if (set.lbs > heaviest.weight) {
+                                heaviest.weight = set.lbs;
+                                heaviest.exercise = exercises[workout][exerciseId].name;
+                            }
+                        }
+                    });
+                });
+                if (workoutHasSets) workoutsCompleted++;
+            });
+            
+            document.getElementById('totalVolume').textContent = totalVolume.toLocaleString();
+            document.getElementById('workoutsCompleted').textContent = workoutsCompleted;
+            document.getElementById('totalLISS').textContent = workoutsCompleted * 15;
+            document.getElementById('heaviestLift').textContent = heaviest.weight > 0 ? heaviest.weight : '--';
+            document.getElementById('heaviestExercise').textContent = heaviest.exercise || '--';
+            
+            drawCharts();
+        }
+        
+        function drawCharts() {
+            // Simple chart visualization using canvas
+            const volumeCanvas = document.getElementById('volumeChart');
+            const strengthCanvas = document.getElementById('strengthChart');
+            
+            if (!volumeCanvas || !strengthCanvas) return;
+            
+            const vCtx = volumeCanvas.getContext('2d');
+            const sCtx = strengthCanvas.getContext('2d');
+            
+            // Clear canvases
+            vCtx.fillStyle = 'rgba(0, 255, 136, 0.05)';
+            vCtx.fillRect(0, 0, 400, 200);
+            sCtx.fillStyle = 'rgba(0, 255, 136, 0.05)';
+            sCtx.fillRect(0, 0, 400, 200);
+            
+            // Volume chart - simple bars
+            vCtx.fillStyle = '#00ff88';
+            vCtx.font = '12px IBM Plex Mono';
+            const weekVolumes = [];
+            for (let week = 1; week <= currentWeek; week++) {
+                let vol = 0;
+                if (workoutData[week]) {
+                    ['chest', 'back', 'delts'].forEach(workout => {
+                        Object.keys(workoutData[week][workout]).forEach(ex => {
+                            Object.values(workoutData[week][workout][ex]).forEach(set => {
+                                vol += (set.reps || 0) * (set.lbs || 0);
+                            });
+                        });
+                    });
+                }
+                weekVolumes.push(vol);
+            }
+            
+            const maxVol = Math.max(...weekVolumes, 1);
+            weekVolumes.forEach((vol, i) => {
+                const height = (vol / maxVol) * 150;
+                const x = 50 + i * 60;
+                const y = 180 - height;
+                vCtx.fillRect(x, y, 40, height);
+                vCtx.fillStyle = '#888888';
+                vCtx.fillText(`W${i + 1}`, x + 5, 195);
+                vCtx.fillStyle = '#00ff88';
+            });
+            
+            // Strength chart - line graph for bench press
+            sCtx.strokeStyle = '#00ff88';
+            sCtx.lineWidth = 2;
+            sCtx.beginPath();
+            
+            const benchData = [];
+            for (let week = 1; week <= currentWeek; week++) {
+                if (workoutData[week] && workoutData[week].chest.a1) {
+                    const sets = Object.values(workoutData[week].chest.a1);
+                    const maxWeight = Math.max(...sets.map(s => s.lbs || 0));
+                    benchData.push(maxWeight);
+                } else {
+                    benchData.push(0);
+                }
+            }
+            
+            const maxWeight = Math.max(...benchData, 1);
+            benchData.forEach((weight, i) => {
+                const x = 50 + i * 60 + 20;
+                const y = 180 - (weight / maxWeight) * 150;
+                if (i === 0) {
+                    sCtx.moveTo(x, y);
+                } else {
+                    sCtx.lineTo(x, y);
+                }
+                sCtx.fillStyle = '#00ff88';
+                sCtx.beginPath();
+                sCtx.arc(x, y, 4, 0, Math.PI * 2);
+                sCtx.fill();
+            });
+            sCtx.stroke();
+        }
+        
+        function generateExport() {
+            let tsv = '';
+            const weekData = workoutData[currentWeek];
+            
+            if (!weekData) {
+                document.getElementById('exportData').value = 'No data for this week';
+                return;
+            }
+            
+            // Chest + Lats
+            tsv += 'CHEST + LATS\n';
+            tsv += 'Exercise\tSet 1 Reps\tSet 1 Lbs\tSet 2 Reps\tSet 2 Lbs\tSet 3 Reps\tSet 3 Lbs\tSet 4 Reps\tSet 4 Lbs\tSet 5 Reps\tSet 5 Lbs\n';
+            Object.keys(exercises.chest).forEach(key => {
+                const ex = exercises.chest[key];
+                const data = weekData.chest[key] || {};
+                let row = ex.name;
+                for (let i = 1; i <= ex.sets; i++) {
+                    const set = data[i] || { reps: '', lbs: '' };
+                    row += `\t${set.reps}\t${set.lbs}`;
+                }
+                tsv += row + '\n';
+            });
+            
+            tsv += '\n';
+            
+            // Back + Rear Delts
+            tsv += 'BACK + REAR DELTS\n';
+            tsv += 'Exercise\tSet 1 Reps\tSet 1 Lbs\tSet 2 Reps\tSet 2 Lbs\tSet 3 Reps\tSet 3 Lbs\tSet 4 Reps\tSet 4 Lbs\tSet 5 Reps\tSet 5 Lbs\n';
+            Object.keys(exercises.back).forEach(key => {
+                const ex = exercises.back[key];
+                const data = weekData.back[key] || {};
+                let row = ex.name;
+                for (let i = 1; i <= ex.sets; i++) {
+                    const set = data[i] || { reps: '', lbs: '' };
+                    row += `\t${set.reps}\t${set.lbs}`;
+                }
+                tsv += row + '\n';
+            });
+            
+            tsv += '\n';
+            
+            // Delts + Upper Chest
+            tsv += 'DELTS + UPPER CHEST\n';
+            tsv += 'Exercise\tSet 1 Reps\tSet 1 Lbs\tSet 2 Reps\tSet 2 Lbs\tSet 3 Reps\tSet 3 Lbs\tSet 4 Reps\tSet 4 Lbs\tSet 5 Reps\tSet 5 Lbs\n';
+            Object.keys(exercises.delts).forEach(key => {
+                const ex = exercises.delts[key];
+                const data = weekData.delts[key] || {};
+                let row = ex.name;
+                for (let i = 1; i <= ex.sets; i++) {
+                    const set = data[i] || { reps: '', lbs: '' };
+                    row += `\t${set.reps}\t${set.lbs}`;
+                }
+                tsv += row + '\n';
+            });
+            
+            document.getElementById('exportData').value = tsv;
+        }
+        
+        function copyToClipboard() {
+            const textarea = document.getElementById('exportData');
+            textarea.select();
+            document.execCommand('copy');
+            alert('Copied to clipboard! Paste into Apple Numbers.');
+        }
+        
+        function importData() {
+            const data = document.getElementById('importData').value;
+            if (!data) {
+                alert('Please paste data first');
+                return;
+            }
+            
+            // Parse TSV data
+            const lines = data.split('\n');
+            let currentWorkout = null;
+            
+            lines.forEach(line => {
+                const cells = line.split('\t');
+                
+                // Detect workout section
+                if (line.includes('CHEST')) currentWorkout = 'chest';
+                else if (line.includes('BACK')) currentWorkout = 'back';
+                else if (line.includes('DELTS')) currentWorkout = 'delts';
+                
+                // Parse exercise data
+                if (currentWorkout && cells.length > 2 && cells[0] && !cells[0].includes('Exercise')) {
+                    const exerciseName = cells[0];
+                    const exerciseKey = Object.keys(exercises[currentWorkout]).find(key => 
+                        exercises[currentWorkout][key].name === exerciseName
+                    );
+                    
+                    if (exerciseKey) {
+                        workoutData[currentWeek][currentWorkout][exerciseKey] = {};
+                        for (let i = 1; i < cells.length; i += 2) {
+                            const setNum = Math.ceil(i / 2);
+                            const reps = parseInt(cells[i]) || 0;
+                            const lbs = parseInt(cells[i + 1]) || 0;
+                            workoutData[currentWeek][currentWorkout][exerciseKey][setNum] = { reps, lbs };
+                        }
+                    }
+                }
+            });
+            
+            saveWorkoutData();
+            populateInputs();
+            updateDashboard();
+            alert('Data imported successfully!');
+        }
+        
+        function saveWorkout() {
+            saveWorkoutData();
+            updateDashboard();
+            generateExport();
+            alert('Workout saved!');
+        }
+        
+        function clearWorkout() {
+            if (confirm('Clear all workout data for this week?')) {
+                workoutData[currentWeek] = { chest: {}, back: {}, delts: {} };
+                saveWorkoutData();
+                initializeExercises();
+                updateDashboard();
+            }
+        }
+        
+        function changeWeek(delta) {
+            currentWeek += delta;
+            if (currentWeek < 1) currentWeek = 1;
+            if (currentWeek > 12) currentWeek = 12;
+            
+            document.getElementById('currentWeek').textContent = `WEEK ${String(currentWeek).padStart(2, '0')}`;
+            
+            if (!workoutData[currentWeek]) {
+                workoutData[currentWeek] = { chest: {}, back: {}, delts: {} };
+            }
+            
+            populateInputs();
+            updateDashboard();
+            generateExport();
+        }
+        
+        function switchView(view) {
+            // Update nav buttons
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update views
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('logger').classList.remove('active');
+            document.getElementById('export').classList.remove('active');
+            
+            document.getElementById(view).classList.add('active');
+            
+            if (view === 'export') {
+                generateExport();
+            }
+        }
+        
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
